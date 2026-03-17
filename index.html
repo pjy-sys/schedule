@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트카라 주요 일정</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f6f9;--surface:#ffffff;--surface-2:#f8f9fb;--surface-3:#eef1f5;
+  --border:#e2e6ed;--border-light:#d0d5de;
+  --text:#1a2035;--text-dim:#5a6478;--text-muted:#8d95a5;
+  --accent:#2563eb;--accent-light:#3b82f6;--accent-pale:#dbeafe;
+  --accent-glow:rgba(37,99,235,0.08);--accent-shadow:rgba(37,99,235,0.18);
+  --live:#e63965;--live-glow:rgba(230,57,101,0.1);
+  --green:#059669;--green-dim:rgba(5,150,105,0.08);
+  --red:#dc2626;--red-dim:rgba(220,38,38,0.08);
+  --blue-dim:rgba(37,99,235,0.08);
+  --radius:10px;--radius-sm:6px;
+  --font:'Plus Jakarta Sans',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.03);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app{max-width:1500px;margin:0 auto;padding:28px 36px}
+
+/* ── Lock Screen ── */
+.lock-overlay{position:fixed;inset:0;background:rgba(244,246,249,0.97);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.lock-overlay.hidden{display:none}
+.lock-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 44px;text-align:center;box-shadow:var(--shadow-md);max-width:380px;width:90%}
+.lock-box .lock-icon{font-size:40px;margin-bottom:16px}
+.lock-box h2{font-size:18px;font-weight:800;margin-bottom:6px;letter-spacing:-0.3px}
+.lock-box p{font-size:12px;color:var(--text-muted);margin-bottom:20px;line-height:1.5}
+.lock-box input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);font-size:13px;outline:none;text-align:center;letter-spacing:2px;transition:all .2s;margin-bottom:12px}
+.lock-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.lock-box .lock-btns{display:flex;gap:8px}
+.lock-box .lock-btns button{flex:1;padding:10px;border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.lock-box .lock-btns .btn-admin{background:var(--accent);color:#fff}
+.lock-box .lock-btns .btn-admin:hover{background:var(--accent-light)}
+.lock-box .lock-btns .btn-viewer{background:var(--surface-3);color:var(--text-dim);border:1px solid var(--border)}
+.lock-box .lock-btns .btn-viewer:hover{background:var(--surface-2);color:var(--text)}
+.lock-error{color:var(--red);font-size:11px;font-weight:600;margin-bottom:8px;min-height:16px}
+
+/* ── Mode badge ── */
+.mode-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.mode-badge.admin{background:var(--accent-glow);color:var(--accent);border:1px solid rgba(37,99,235,0.2)}
+.mode-badge.viewer{background:var(--surface-3);color:var(--text-muted);border:1px solid var(--border)}
+.mode-badge:hover{opacity:.8}
+.mode-dot{width:6px;height:6px;border-radius:50%}
+.mode-badge.admin .mode-dot{background:var(--accent)}
+.mode-badge.viewer .mode-dot{background:var(--text-muted)}
+
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),#60a5fa);border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;box-shadow:0 3px 14px var(--accent-shadow)}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.header-right{display:flex;align-items:center;gap:10px}
+.view-toggle{display:flex;background:var(--surface-3);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.view-btn{padding:7px 16px;font-size:12px;font-weight:600;font-family:var(--font);background:transparent;color:var(--text-muted);border:none;cursor:pointer;transition:all .2s}
+.view-btn.active{background:var(--accent);color:#fff}
+.view-btn:hover:not(.active){color:var(--text);background:var(--surface)}
+
+.stats-bar{display:flex;gap:12px;margin-bottom:24px}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm)}
+.stat-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.stat-icon.total{background:var(--accent-glow)}.stat-icon.progress{background:var(--blue-dim)}.stat-icon.live{background:var(--live-glow)}.stat-icon.done{background:var(--green-dim)}
+.stat-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px}
+.stat-value{font-size:20px;font-weight:800;font-family:var(--mono)}
+.stat-info{display:flex;flex-direction:column;gap:1px}
+
+.panels{display:flex;flex-direction:column;gap:20px}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+.section-header{padding:14px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.section-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+
+.add-panel{display:none;border-bottom:1px solid var(--border)}.add-panel.open{display:block}
+.step-form{padding:18px 22px}
+.step-indicator{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.step-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid var(--border);color:var(--text-muted);transition:all .25s}
+.step-dot.active{border-color:var(--accent);background:var(--accent);color:#fff}
+.step-dot.done{border-color:var(--green);background:var(--green);color:#fff}
+.step-line{width:28px;height:2px;background:var(--border);border-radius:1px;transition:background .25s}.step-line.active{background:var(--accent)}
+.step-content{display:none;animation:fadeIn .2s}.step-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.step-title{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.step-title .num{background:var(--accent-glow);color:var(--accent);width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px}
+.form-group input,.form-group select{padding:8px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:12px;font-weight:500;outline:none;transition:all .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.form-group input[type="date"]{font-family:var(--mono);font-size:11px}
+.form-group select option{background:var(--surface)}
+.form-note{font-size:10px;color:var(--text-muted);margin-top:6px;font-style:italic}
+
+.btn{padding:7px 16px;border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px var(--accent-shadow)}
+.btn-primary:hover{background:var(--accent-light);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text-dim);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-add-main{background:var(--accent-glow);color:var(--accent);border:1px dashed var(--accent);border-radius:var(--radius-sm);padding:5px 13px;font-size:11px;font-weight:700;cursor:pointer}
+.btn-add-main:hover{background:var(--accent);color:#fff;border-style:solid}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+
+.btn-icon{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:transparent;color:var(--text-muted);transition:all .15s}
+.btn-icon:hover{background:var(--surface-3);color:var(--text)}
+.btn-icon.edit:hover{background:var(--accent-glow);color:var(--accent)}
+.btn-icon.delete:hover{background:var(--red-dim);color:var(--red)}
+.btn-icon.save{color:var(--green)}.btn-icon.save:hover{background:var(--green-dim)}
+.btn-icon.cancel:hover{background:var(--surface-3);color:var(--text)}
+.actions-cell{display:flex;gap:2px;align-items:center}
+
+.edit-input{padding:4px 8px;background:var(--surface-2);border:1px solid var(--accent);border-radius:4px;color:var(--text);font-family:var(--font);font-size:12px;font-weight:500;outline:none;width:100%;transition:all .2s;box-shadow:0 0 0 3px var(--accent-glow)}
+.edit-input[type="date"]{font-family:var(--mono);font-size:11px;width:130px}
+.edit-input[type="text"]{min-width:80px}
+td[ondblclick]:hover{background:var(--accent-glow) !important;transition:background .15s}
+
+.sub-items-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.sub-item-entry{display:flex;gap:8px;align-items:end;padding:10px 14px;background:var(--surface-3);border-radius:var(--radius-sm);border:1px solid var(--border);animation:fadeIn .2s}
+.sub-item-entry .form-group{flex-shrink:0}.sub-item-entry .form-group:first-child{flex:1}
+.sub-item-remove{width:26px;height:26px;border-radius:6px;border:none;background:transparent;color:var(--text-muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.sub-item-remove:hover{background:var(--red-dim);color:var(--red)}
+.add-sub-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px dashed var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--text-muted);font-size:11px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .2s;margin-top:4px}
+.add-sub-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+.preview-box{margin-top:12px;padding:12px 16px;background:var(--surface-3);border-radius:var(--radius-sm);border:1px solid var(--border);font-size:12px}
+.pv-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.pv-task{font-weight:700;margin-bottom:2px}.pv-dates{font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+.pv-sub{margin-top:6px;padding-left:14px;border-left:2px solid var(--border)}.pv-sub-item{font-size:11px;color:var(--text-dim);margin-bottom:2px}
+
+.table-wrapper{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+thead th{padding:10px 14px;text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
+tbody td{border:1px solid var(--border);padding:9px 14px;vertical-align:middle;white-space:nowrap}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--accent-glow)}
+
+/* Merged cells */
+td.cell-top{background:var(--surface-2);font-weight:800;font-size:13px;color:var(--text);text-align:center;vertical-align:middle}
+td.cell-l1{background:var(--surface-3);font-weight:600;font-size:12px;color:var(--text-dim);text-align:center;vertical-align:middle}
+td.cell-l2{font-weight:500;font-size:11.5px;color:var(--text);text-align:left;padding-left:16px}
+td.cell-l2-only{font-weight:500;font-size:11.5px;color:var(--text);text-align:left;padding-left:16px}
+.date-cell{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text-dim);text-align:center}
+.date-cell.auto{color:var(--text-muted);font-style:italic;font-size:10px}
+.date-cell.empty{color:var(--border-light);text-align:center}
+.live-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--mono)}
+.live-badge.has-date{background:var(--live-glow);color:var(--live)}
+.live-badge.no-date{color:var(--text-muted)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--live);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.color-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;flex-shrink:0}
+.color-0{background:#2563eb}.color-1{background:#059669}.color-2{background:#d97706}
+.color-3{background:#7c3aed}.color-4{background:#0891b2}.color-5{background:#dc2626}
+.color-6{background:#4f46e5}.color-7{background:#0d9488}
+
+.gantt-container{padding:0;overflow-x:auto}
+.gantt-header{display:flex;border-bottom:1px solid var(--border);background:var(--surface-2);position:sticky;top:0;z-index:5}
+.gantt-label-col{min-width:240px;max-width:240px;padding:9px 14px;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;border-right:1px solid var(--border);flex-shrink:0}
+.gantt-timeline-header{display:flex;flex:1}
+.gantt-month{text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;padding:9px 0;border-right:1px solid var(--border)}
+.gantt-month:last-child{border-right:none}
+.gantt-row{display:flex;border-bottom:1px solid var(--border);min-height:36px;transition:background .12s}
+.gantt-row:hover{background:var(--accent-glow)}
+.gantt-row-label{min-width:240px;max-width:240px;padding:7px 14px;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--text);border-right:1px solid var(--border);flex-shrink:0;overflow:hidden}
+.gantt-row-label.l1{padding-left:30px;font-weight:500;color:var(--text-dim)}
+.gantt-row-label.l2{padding-left:48px;font-weight:400;color:var(--text-muted);font-size:10px}
+.gantt-row-timeline{flex:1;position:relative;display:flex;align-items:center}
+.gantt-bar{position:absolute;height:20px;border-radius:5px;font-size:9px;font-weight:600;color:#fff;min-width:4px;transition:all .25s;cursor:default;z-index:2}
+.gantt-bar:hover{transform:scaleY(1.2);z-index:3;box-shadow:0 3px 12px rgba(0,0,0,.15)}
+.gantt-bar.top-level{opacity:.2;height:8px;border-radius:4px}
+.gantt-bar.l1-bar{opacity:.75;height:18px}
+.gantt-bar.l2-bar{opacity:.55;height:14px;border-radius:4px}
+.gantt-live-marker{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid;z-index:3;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
+.gantt-live-marker::after{content:'';width:4px;height:4px;border-radius:50%;background:currentColor}
+.gantt-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--live);z-index:4;opacity:.5}
+.gantt-today-line::before{content:'TODAY';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;color:var(--live);letter-spacing:1px}
+.gantt-grid-line{position:absolute;top:0;bottom:0;width:1px;background:var(--border);opacity:.5;z-index:1}
+
+.empty-state{padding:50px 20px;text-align:center;color:var(--text-muted)}
+.empty-state .icon{font-size:36px;margin-bottom:10px}.empty-state p{font-size:13px;font-weight:500}
+.empty-state .hint{font-size:11px;margin-top:5px;opacity:.6}
+
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:768px){.app{padding:14px}.stats-bar{flex-wrap:wrap}.stat-card{flex:1 1 calc(50% - 6px)}.header{flex-direction:column;align-items:flex-start;gap:10px}}
+</style>
+</head>
+<body>
+
+<!-- Lock Screen -->
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <h2>스마트카라 주요 일정</h2>
+    <p>관리자 비밀번호를 입력하면 수정 권한이 부여됩니다.<br>비밀번호 없이 입장하면 보기 전용 모드로 접속합니다.</p>
+    <div class="lock-error" id="lockError"></div>
+    <input type="password" id="lockPw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')loginAdmin()">
+    <div class="lock-btns">
+      <button class="btn-admin" onclick="loginAdmin()">관리자 로그인</button>
+      <button class="btn-viewer" onclick="loginViewer()">보기 전용 입장</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="header-left"><div class="logo">SC</div><h1>스마트카라 주요 일정</h1></div>
+    <div class="header-right">
+      <div class="mode-badge viewer" id="modeBadge" onclick="showLock()" title="권한 변경"><span class="mode-dot"></span><span id="modeLabel">VIEWER</span></div>
+      <div class="view-toggle">
+        <button class="view-btn active" onclick="setView('all')">All</button>
+        <button class="view-btn" onclick="setView('table')">Table</button>
+        <button class="view-btn" onclick="setView('gantt')">Gantt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-icon total">📋</div><div class="stat-info"><span class="stat-label">Total</span><span class="stat-value" id="statTotal">0</span></div></div>
+    <div class="stat-card"><div class="stat-icon progress">⚡</div><div class="stat-info"><span class="stat-label">In Progress</span><span class="stat-value" id="statProgress">0</span></div></div>
+    <div class="stat-card"><div class="stat-icon live">🔴</div><div class="stat-info"><span class="stat-label">Live</span><span class="stat-value" id="statLive">0</span></div></div>
+    <div class="stat-card"><div class="stat-icon done">✅</div><div class="stat-info"><span class="stat-label">Completed</span><span class="stat-value" id="statDone">0</span></div></div>
+  </div>
+
+  <div class="panels">
+    <div class="section" id="tableSection">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">📊</span> Task List</div>
+        <button class="btn-add-main" id="btnAdd" onclick="openAddPanel()" style="display:none">+ Add Task</button>
+      </div>
+
+      <div class="add-panel" id="addPanel">
+        <div class="step-form">
+          <div class="step-indicator">
+            <div class="step-dot active" id="sd1">1</div><div class="step-line" id="sl1"></div>
+            <div class="step-dot" id="sd2">2</div><div class="step-line" id="sl2"></div>
+            <div class="step-dot" id="sd3">3</div>
+          </div>
+          <div class="step-content active" id="step1">
+            <div class="step-title"><span class="num">1</span> 상위 항목 선택</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;max-width:360px">
+                <label>어디에 추가할까요?</label>
+                <select id="inputParent"><option value="__new__">＋ 새 Top-level Task 만들기</option></select>
+              </div>
+            </div>
+            <div class="form-note" id="step1Note">※ Top-level Task는 이름만 지정됩니다. 날짜는 하위 항목에서 자동 산출됩니다.</div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="goStep(2)">다음 →</button><button class="btn btn-ghost" onclick="closeAddPanel()">취소</button></div>
+          </div>
+          <div class="step-content" id="step2">
+            <div class="step-title"><span class="num">2</span> <span id="step2Label">Task 정보 입력</span></div>
+            <div id="step2Fields">
+              <!-- Dynamically filled -->
+            </div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="goStep(3)">다음 →</button><button class="btn btn-ghost" onclick="goStep(1)">← 이전</button></div>
+          </div>
+          <div class="step-content" id="step3">
+            <div class="step-title"><span class="num">3</span> 세부항목 추가 <span style="font-weight:400;color:var(--text-muted);font-size:11px;margin-left:4px">(선택사항)</span></div>
+            <div id="subItemsList" class="sub-items-list"></div>
+            <button class="add-sub-btn" onclick="addSubItemRow()">＋ 세부항목 추가</button>
+            <div class="preview-box" id="previewBox" style="display:none"><div class="pv-label">등록 미리보기</div><div id="previewContent"></div></div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="submitAll()">✓ 등록하기</button><button class="btn btn-ghost" onclick="goStep(2)">← 이전</button><button class="btn btn-ghost" onclick="closeAddPanel()">취소</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th style="width:130px">Top-level</th><th style="width:130px">Task</th><th>세부항목</th><th style="width:110px">Start</th><th style="width:110px">End</th><th style="width:110px">Live</th><th style="width:70px">Duration</th><th id="thActions" style="width:60px;display:none"></th></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyTable"><div class="icon">📅</div><p>아직 등록된 Task가 없습니다</p><div class="hint">+ Add Task 버튼으로 일정을 추가하세요</div></div>
+      </div>
+    </div>
+
+    <div class="section" id="ganttSection">
+      <div class="section-header"><div class="section-title"><span class="icon">📈</span> Timeline Chart</div></div>
+      <div class="gantt-container" id="ganttContainer">
+        <div class="empty-state" id="emptyGantt"><div class="icon">📈</div><p>타임라인에 표시할 데이터가 없습니다</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Auth ──
+const ADMIN_PW = 'smartcara2026';
+let isAdmin = false;
+
+function loginAdmin(){
+  const pw=document.getElementById('lockPw').value;
+  if(pw===ADMIN_PW){isAdmin=true;document.getElementById('lockOverlay').classList.add('hidden');applyMode()}
+  else{document.getElementById('lockError').textContent='비밀번호가 일치하지 않습니다.';document.getElementById('lockPw').value='';document.getElementById('lockPw').focus()}
+}
+function loginViewer(){isAdmin=false;document.getElementById('lockOverlay').classList.add('hidden');applyMode()}
+function showLock(){document.getElementById('lockOverlay').classList.remove('hidden');document.getElementById('lockPw').value='';document.getElementById('lockError').textContent='';document.getElementById('lockPw').focus()}
+function applyMode(){
+  const badge=document.getElementById('modeBadge'),label=document.getElementById('modeLabel');
+  if(isAdmin){badge.className='mode-badge admin';label.textContent='ADMIN';document.getElementById('btnAdd').style.display='';document.getElementById('thActions').style.display=''}
+  else{badge.className='mode-badge viewer';label.textContent='VIEWER';document.getElementById('btnAdd').style.display='none';document.getElementById('thActions').style.display='none';closeAddPanel();editingCellKey=null}
+  render();
+}
+
+// ── Data ──
+let tasks=[],taskIdCounter=0;
+const COLORS=['color-0','color-1','color-2','color-3','color-4','color-5','color-6','color-7'];
+const COLOR_HEX=['#2563eb','#059669','#d97706','#7c3aed','#0891b2','#dc2626','#4f46e5','#0d9488'];
+
+function getDepth(t){if(!t.parentId)return 0;const p=tasks.find(x=>x.id===t.parentId);return p?(p.parentId?2:1):0}
+function getTopAncestor(t){if(!t.parentId)return t;const p=tasks.find(x=>x.id===t.parentId);return p?getTopAncestor(p):t}
+function getChildren(pid){return tasks.filter(t=>t.parentId===pid).sort((a,b)=>{if(!a.start||!b.start)return 0;return new Date(a.start)-new Date(b.start)})}
+function formatDate(d){if(!d)return'';const dt=new Date(d);return`${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')}`}
+function daysBetween(a,b){if(!a||!b)return 0;return Math.ceil((new Date(b)-new Date(a))/864e5)}
+
+// Get computed date range for a top-level task (from all descendants)
+function getComputedRange(taskId){
+  const descendants=getAllDescendants(taskId);
+  if(descendants.length===0)return{start:'',end:'',live:''};
+  let minS=null,maxE=null,maxL=null;
+  descendants.forEach(d=>{
+    if(d.start&&(!minS||new Date(d.start)<new Date(minS)))minS=d.start;
+    if(d.end&&(!maxE||new Date(d.end)>new Date(maxE)))maxE=d.end;
+    if(d.live&&(!maxL||new Date(d.live)>new Date(maxL)))maxL=d.live;
+  });
+  return{start:minS||'',end:maxE||'',live:maxL||''};
+}
+function getAllDescendants(pid){
+  let result=[];
+  const children=tasks.filter(t=>t.parentId===pid);
+  children.forEach(c=>{result.push(c);result=result.concat(getAllDescendants(c.id))});
+  return result;
+}
+
+function addTaskData(name,parentId,start,end,live){
+  const id=++taskIdCounter;
+  const top=parentId?getTopAncestor(tasks.find(t=>t.id===parentId)):null;
+  const colorIdx=top?top.colorIdx:tasks.filter(t=>!t.parentId).length%COLORS.length;
+  tasks.push({id,name,parentId,start:start||'',end:end||'',live:live||'',colorIdx});
+  return id;
+}
+
+function loadDemo(){
+  addTaskData('영상 제작',null,'','','');
+  addTaskData('신제품 촬영',null,'','','');
+  addTaskData('상세페이지 제작',null,'','','');
+}
+
+// ── Step Form ──
+let currentStep=1,subIdCounter=0;
+function openAddPanel(){if(!isAdmin)return;document.getElementById('addPanel').classList.add('open');currentStep=1;updateParentSelect();clearFormInputs();showStep(1)}
+function closeAddPanel(){document.getElementById('addPanel').classList.remove('open');clearFormInputs()}
+function clearFormInputs(){document.getElementById('step2Fields').innerHTML='';document.getElementById('subItemsList').innerHTML='';document.getElementById('previewBox').style.display='none'}
+
+function showStep(n){
+  currentStep=n;
+  [1,2,3].forEach(i=>{document.getElementById(`step${i}`).classList.toggle('active',i===n);const d=document.getElementById(`sd${i}`);d.classList.remove('active','done');if(i<n)d.classList.add('done');else if(i===n)d.classList.add('active')});
+  document.getElementById('sl1').classList.toggle('active',n>=2);document.getElementById('sl2').classList.toggle('active',n>=3);
+
+  if(n===2){
+    const pv=document.getElementById('inputParent').value;
+    const isNewTop=pv==='__new__';
+    const fields=document.getElementById('step2Fields');
+    if(isNewTop){
+      document.getElementById('step2Label').textContent='새 Top-level Task 이름 입력';
+      fields.innerHTML=`<div class="form-row"><div class="form-group" style="flex:2"><label>Task Name</label><input type="text" id="inputName" placeholder="예: 영상 제작, 신제품 촬영 등"></div></div><div class="form-note">※ Top-level Task는 날짜를 직접 지정하지 않습니다. 하위 항목의 날짜에서 자동 산출됩니다.</div>`;
+    } else {
+      const pt=tasks.find(t=>t.id===+pv);
+      document.getElementById('step2Label').textContent=`"${pt?.name||''}" 하위 Task 입력`;
+      fields.innerHTML=`<div class="form-row"><div class="form-group" style="flex:2"><label>Task Name</label><input type="text" id="inputName" placeholder="항목명을 입력하세요"></div><div class="form-group"><label>Start</label><input type="date" id="inputStart"></div><div class="form-group"><label>End</label><input type="date" id="inputEnd"></div><div class="form-group"><label>Live Date</label><input type="date" id="inputLive"></div></div>`;
+    }
+    setTimeout(()=>{const el=document.getElementById('inputName');if(el)el.focus()},50);
+  }
+  if(n===3)updatePreview();
+}
+
+function goStep(n){
+  if(n===2&&currentStep===1){
+    const pv=document.getElementById('inputParent').value;
+    // update note visibility
+    document.getElementById('step1Note').style.display=pv==='__new__'?'':'none';
+    showStep(2);
+  } else if(n===3&&currentStep===2){
+    const nm=document.getElementById('inputName')?.value.trim();
+    if(!nm){alert('항목명은 필수입니다.');return}
+    const pv=document.getElementById('inputParent').value;
+    if(pv!=='__new__'){
+      const s=document.getElementById('inputStart')?.value,e=document.getElementById('inputEnd')?.value;
+      if(s&&e&&new Date(e)<new Date(s)){alert('종료일이 시작일보다 이전입니다.');return}
+    }
+    showStep(3);
+  } else showStep(n);
+}
+
+function updateParentSelect(){
+  const sel=document.getElementById('inputParent');
+  sel.innerHTML='<option value="__new__">＋ 새 Top-level Task 만들기</option>';
+  tasks.filter(t=>!t.parentId).forEach(top=>{
+    sel.innerHTML+=`<option value="${top.id}">📁 ${top.name}</option>`;
+    getChildren(top.id).forEach(c=>{if(getDepth(c)<2)sel.innerHTML+=`<option value="${c.id}">&nbsp;&nbsp;↳ ${c.name}</option>`});
+  });
+}
+
+function addSubItemRow(){
+  const id=++subIdCounter,list=document.getElementById('subItemsList'),div=document.createElement('div');
+  div.className='sub-item-entry';div.id=`sub-${id}`;
+  div.innerHTML=`<div class="form-group"><label>세부항목명</label><input type="text" placeholder="세부항목 입력" data-sub-name="${id}"></div><div class="form-group"><label>Start</label><input type="date" data-sub-start="${id}"></div><div class="form-group"><label>End</label><input type="date" data-sub-end="${id}"></div><div class="form-group"><label>Live</label><input type="date" data-sub-live="${id}"></div><button class="sub-item-remove" onclick="removeSubItem(${id})">×</button>`;
+  list.appendChild(div);div.querySelector(`[data-sub-name="${id}"]`).focus();updatePreview();
+}
+function removeSubItem(id){const el=document.getElementById(`sub-${id}`);if(el)el.remove();updatePreview()}
+function collectSubItems(){
+  const items=[];document.querySelectorAll('.sub-item-entry').forEach(e=>{
+    const nm=e.querySelector('[data-sub-name]')?.value?.trim()||'',s=e.querySelector('[data-sub-start]')?.value||'',en=e.querySelector('[data-sub-end]')?.value||'',l=e.querySelector('[data-sub-live]')?.value||'';
+    if(nm)items.push({name:nm,start:s,end:en,live:l});
+  });return items;
+}
+function updatePreview(){
+  const nm=document.getElementById('inputName')?.value.trim()||'';
+  const pv=document.getElementById('inputParent').value;
+  const isNewTop=pv==='__new__';
+  const s=document.getElementById('inputStart')?.value||'';
+  const e=document.getElementById('inputEnd')?.value||'';
+  const l=document.getElementById('inputLive')?.value||'';
+  const subs=collectSubItems();
+  const box=document.getElementById('previewBox'),ct=document.getElementById('previewContent');
+  if(!nm){box.style.display='none';return}box.style.display='block';
+  let pl=isNewTop?'<span style="color:var(--accent)">새 Top-level</span>':`📁 ${tasks.find(t=>t.id===+pv)?.name||''} 하위`;
+  let h=`<div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">${pl}</div><div class="pv-task">${nm}</div>`;
+  if(!isNewTop)h+=`<div class="pv-dates">${formatDate(s)} → ${formatDate(e)}${l?' ・ Live: '+formatDate(l):''}</div>`;
+  else h+=`<div class="pv-dates" style="color:var(--text-muted);font-style:italic">날짜: 하위 항목에서 자동 산출</div>`;
+  if(subs.length>0){h+='<div class="pv-sub">';subs.forEach(s=>{h+=`<div class="pv-sub-item">↳ ${s.name} <span style="opacity:.6">${formatDate(s.start)} → ${formatDate(s.end)}</span></div>`});h+='</div>'}
+  ct.innerHTML=h;
+}
+function submitAll(){
+  const nm=document.getElementById('inputName')?.value.trim();if(!nm){alert('항목명은 필수입니다.');return}
+  const pv=document.getElementById('inputParent').value;
+  const isNewTop=pv==='__new__';
+  let s='',e='',l='';
+  if(!isNewTop){s=document.getElementById('inputStart')?.value||'';e=document.getElementById('inputEnd')?.value||'';l=document.getElementById('inputLive')?.value||'';if(s&&e&&new Date(e)<new Date(s)){alert('종료일이 시작일보다 이전입니다.');return}}
+  let parentId=null;if(!isNewTop){parentId=+pv;const pt=tasks.find(t=>t.id===parentId);if(pt&&getDepth(pt)>=2){alert('최대 2단계까지만 추가 가능합니다.');return}}
+  const tid=addTaskData(nm,parentId,s,e,l);
+  const subs=collectSubItems(),nt=tasks.find(t=>t.id===tid);
+  if(getDepth(nt)<2&&subs.length>0)subs.forEach(sub=>addTaskData(sub.name,tid,sub.start,sub.end,sub.live));
+  closeAddPanel();render();
+}
+function deleteTask(id){if(!isAdmin)return;tasks.filter(t=>t.parentId===id).forEach(c=>deleteTask(c.id));tasks=tasks.filter(t=>t.id!==id);editingCellKey=null;render()}
+
+// ── Per-cell Inline Edit ──
+let editingCellKey=null; // format: "taskId:field"
+
+function cellDblClick(taskId,field,el){
+  if(!isAdmin)return;
+  if(editingCellKey)saveCellEdit(); // save previous
+  const t=tasks.find(x=>x.id===taskId);if(!t)return;
+  editingCellKey=`${taskId}:${field}`;
+  const val=t[field]||'';
+  const isDate=field==='start'||field==='end'||field==='live';
+  if(isDate){
+    el.innerHTML=`<input class="edit-input" type="date" id="cell-edit" value="${val}" onkeydown="cellEditKey(event)" onblur="saveCellEdit()">`;
+  } else {
+    el.innerHTML=`<input class="edit-input" type="text" id="cell-edit" value="${val}" onkeydown="cellEditKey(event)" onblur="saveCellEdit()" style="${field==='name'&&!t.parentId?'text-align:center;font-weight:700':''}">`;
+  }
+  const inp=document.getElementById('cell-edit');
+  if(inp){inp.focus();inp.select()}
+}
+
+function saveCellEdit(){
+  if(!editingCellKey)return;
+  const inp=document.getElementById('cell-edit');
+  if(!inp)return;
+  const[idStr,field]=editingCellKey.split(':');
+  const id=+idStr;
+  const t=tasks.find(x=>x.id===id);
+  if(!t){editingCellKey=null;return}
+  const newVal=inp.value.trim();
+  if(field==='name'&&!newVal){editingCellKey=null;render();return}
+  // Date validation
+  if(field==='start'||field==='end'){
+    const otherField=field==='start'?'end':'start';
+    const otherVal=t[otherField];
+    if(newVal&&otherVal){
+      if(field==='start'&&new Date(newVal)>new Date(otherVal)){alert('시작일이 종료일보다 이후입니다.');editingCellKey=null;render();return}
+      if(field==='end'&&new Date(newVal)<new Date(t.start)){alert('종료일이 시작일보다 이전입니다.');editingCellKey=null;render();return}
+    }
+  }
+  t[field]=newVal;
+  editingCellKey=null;
+  render();
+}
+
+function cellEditKey(e){if(e.key==='Enter'){e.preventDefault();saveCellEdit()}if(e.key==='Escape'){editingCellKey=null;render()}}
+
+function cancelEdit(){editingCellKey=null;renderTable()}
+function startEdit(){}
+function startEditTopLevel(){}
+function saveEdit(){}
+function handleEditKey(){}
+
+// ── Render Table ──
+function renderTable(){
+  const tbody=document.getElementById('tableBody'),empty=document.getElementById('emptyTable');
+  tbody.innerHTML='';
+  if(tasks.length===0){empty.style.display='block';return}
+  empty.style.display='none';
+
+  function lb(d){return d?`<span class="live-badge has-date"><span class="live-dot"></span>${formatDate(d)}</span>`:'<span class="live-badge no-date">—</span>'}
+  function dc(d){return d?formatDate(d):'<span style="color:var(--border-light)">—</span>'}
+  function dur(s,e){return s&&e?daysBetween(s,e)+'d':'—'}
+  const adm=isAdmin;
+  // Double-click attr helper
+  function dbl(id,field){return adm?` ondblclick="cellDblClick(${id},'${field}',this)" style="cursor:pointer" title="더블클릭하여 수정"`:'';}
+  function dblC(id,field){return adm?` ondblclick="cellDblClick(${id},'${field}',this)" style="cursor:pointer;text-align:center" title="더블클릭하여 수정"`:'style="text-align:center"';}
+  function delBtn(id){return adm?`<td style="text-align:center"><button class="btn-icon delete" onclick="deleteTask(${id})" title="삭제">🗑</button></td>`:'';}
+
+  const tops=tasks.filter(t=>!t.parentId).sort((a,b)=>{const ra=getComputedRange(a.id),rb=getComputedRange(b.id);if(!ra.start&&!rb.start)return 0;if(!ra.start)return 1;if(!rb.start)return-1;return new Date(ra.start)-new Date(rb.start)});
+
+  tops.forEach(top=>{
+    const l1s=getChildren(top.id);
+    let topRowCount=0;
+    if(l1s.length===0){topRowCount=1}
+    else{l1s.forEach(c1=>{const l2s=getChildren(c1.id);topRowCount+=l2s.length>0?l2s.length:1})}
+
+    let topRendered=false;
+
+    if(l1s.length===0){
+      tbody.innerHTML+=`<tr><td class="cell-top"${dbl(top.id,'name')}>${top.name}</td><td colspan="2" style="text-align:center;color:var(--text-muted)">하위 항목 없음</td><td class="date-cell" style="text-align:center">—</td><td class="date-cell" style="text-align:center">—</td><td class="date-cell" style="text-align:center">—</td><td class="date-cell" style="text-align:center">—</td>${delBtn(top.id)}</tr>`;
+    } else {
+      l1s.forEach((c1,l1Idx)=>{
+        const l2s=getChildren(c1.id);
+        const l1RowCount=l2s.length>0?l2s.length:1;
+
+        if(l2s.length===0){
+          let html='<tr>';
+          if(!topRendered){html+=`<td class="cell-top" rowspan="${topRowCount}"${dbl(top.id,'name')}><span class="color-dot ${COLORS[top.colorIdx]}"></span>${top.name}</td>`;topRendered=true}
+          html+=`<td class="cell-l2-only" colspan="2"${dbl(c1.id,'name')}>${c1.name}</td>`;
+          html+=`<td class="date-cell"${dblC(c1.id,'start')}>${dc(c1.start)}</td>`;
+          html+=`<td class="date-cell"${dblC(c1.id,'end')}>${dc(c1.end)}</td>`;
+          html+=`<td class="date-cell"${dblC(c1.id,'live')}>${lb(c1.live)}</td>`;
+          html+=`<td class="date-cell" style="text-align:center">${dur(c1.start,c1.end)}</td>${delBtn(c1.id)}</tr>`;
+          tbody.innerHTML+=html;
+        } else {
+          l2s.forEach((c2,l2Idx)=>{
+            let html='<tr>';
+            if(!topRendered){html+=`<td class="cell-top" rowspan="${topRowCount}"${dbl(top.id,'name')}><span class="color-dot ${COLORS[top.colorIdx]}"></span>${top.name}</td>`;topRendered=true}
+            if(l2Idx===0){html+=`<td class="cell-l1" rowspan="${l1RowCount}"${dbl(c1.id,'name')}>${c1.name}</td>`}
+            html+=`<td class="cell-l2"${dbl(c2.id,'name')}>${c2.name}</td>`;
+            html+=`<td class="date-cell"${dblC(c2.id,'start')}>${dc(c2.start)}</td>`;
+            html+=`<td class="date-cell"${dblC(c2.id,'end')}>${dc(c2.end)}</td>`;
+            html+=`<td class="date-cell"${dblC(c2.id,'live')}>${lb(c2.live)}</td>`;
+            html+=`<td class="date-cell" style="text-align:center">${dur(c2.start,c2.end)}</td>${delBtn(c2.id)}</tr>`;
+            tbody.innerHTML+=html;
+          });
+        }
+      });
+    }
+  });
+}
+
+// ── Gantt ──
+function renderGantt(){
+  const container=document.getElementById('ganttContainer'),emptyG=document.getElementById('emptyGantt');
+  const allTasks=tasks;
+  if(allTasks.length===0){container.innerHTML='';container.appendChild(emptyG);emptyG.style.display='block';return}
+  // Check if any task has dates for timeline calculation
+  const dated=allTasks.filter(t=>{if(!t.parentId){const r=getComputedRange(t.id);return!!r.start}return!!t.start});
+  if(dated.length===0){
+    // Show labels only, no timeline
+    emptyG.style.display='none';
+    let rh='';
+    allTasks.filter(t=>!t.parentId).forEach(top=>{
+      rh+=`<div class="gantt-row"><div class="gantt-row-label"><span class="color-dot ${COLORS[top.colorIdx]}"></span>${top.name}</div><div class="gantt-row-timeline" style="width:400px"></div></div>`;
+      getChildren(top.id).forEach(c1=>{
+        rh+=`<div class="gantt-row"><div class="gantt-row-label l1">${c1.name}</div><div class="gantt-row-timeline" style="width:400px"></div></div>`;
+        getChildren(c1.id).forEach(c2=>{rh+=`<div class="gantt-row"><div class="gantt-row-label l2">${c2.name}</div><div class="gantt-row-timeline" style="width:400px"></div></div>`});
+      });
+    });
+    container.innerHTML=`<div class="gantt-header"><div class="gantt-label-col">TASK</div><div class="gantt-timeline-header" style="width:400px"><div class="gantt-month" style="width:400px;color:var(--text-muted);font-style:italic">날짜를 입력하면 타임라인이 표시됩니다</div></div></div><div class="gantt-body">${rh}</div>`;
+    container.appendChild(emptyG);
+    return;
+  }
+  emptyG.style.display='none';
+
+  let minD=Infinity,maxD=-Infinity;
+  tasks.forEach(t=>{
+    let s,e,l;
+    if(!t.parentId){const r=getComputedRange(t.id);s=r.start;e=r.end;l=r.live}else{s=t.start;e=t.end;l=t.live}
+    if(s){const sv=new Date(s).getTime();if(sv<minD)minD=sv}
+    if(e){const ev=new Date(e).getTime();if(ev>maxD)maxD=ev}
+    if(l){const lv=new Date(l).getTime();if(lv>maxD)maxD=lv}
+  });
+  if(minD===Infinity){container.innerHTML='';container.appendChild(emptyG);emptyG.style.display='block';return}
+
+  const startD=new Date(minD);startD.setDate(1);const endD=new Date(maxD);endD.setMonth(endD.getMonth()+1);endD.setDate(0);startD.setDate(startD.getDate()-7);endD.setDate(endD.getDate()+14);
+  const totalDays=daysBetween(startD.toISOString(),endD.toISOString()),dayW=Math.max(7,950/totalDays),tlW=totalDays*dayW;
+  const months=[];let cur=new Date(startD);
+  while(cur<endD){const ms=new Date(cur),me=new Date(cur.getFullYear(),cur.getMonth()+1,0),ae=me>endD?endD:me,d=daysBetween(ms.toISOString(),ae.toISOString())+1;months.push({label:`${ms.getFullYear()}.${String(ms.getMonth()+1).padStart(2,'0')}`,w:d*dayW});cur=new Date(cur.getFullYear(),cur.getMonth()+1,1)}
+  const dtx=ds=>{if(!ds)return 0;return daysBetween(startD.toISOString(),ds)*dayW};
+  let gl='',off=0;months.forEach(m=>{gl+=`<div class="gantt-grid-line" style="left:${off}px"></div>`;off+=m.w});
+  const todayX=dtx(new Date().toISOString().split('T')[0]),tl=(todayX>=0&&todayX<=tlW)?`<div class="gantt-today-line" style="left:${todayX}px"></div>`:'';
+  function lm(liveDate,c){if(!liveDate)return'';const x=dtx(liveDate);return`<div class="gantt-live-marker" style="left:${x}px;border-color:${c};color:${c};"></div>`}
+
+  let rh='';
+  tasks.filter(t=>!t.parentId).forEach(top=>{
+    const c=COLOR_HEX[top.colorIdx],range=getComputedRange(top.id);
+    if(range.start){
+      const px=dtx(range.start),pw=Math.max(4,dtx(range.end)-px);
+      rh+=`<div class="gantt-row"><div class="gantt-row-label"><span class="color-dot ${COLORS[top.colorIdx]}"></span>${top.name}</div><div class="gantt-row-timeline" style="width:${tlW}px">${gl}${tl}<div class="gantt-bar top-level" style="left:${px}px;width:${pw}px;background:${c};"></div>${lm(range.live,c)}</div></div>`;
+    } else {
+      rh+=`<div class="gantt-row"><div class="gantt-row-label"><span class="color-dot ${COLORS[top.colorIdx]}"></span>${top.name}</div><div class="gantt-row-timeline" style="width:${tlW}px">${gl}${tl}</div></div>`;
+    }
+    getChildren(top.id).forEach(c1=>{
+      const hasL2=getChildren(c1.id).length>0;
+      if(c1.start&&c1.end){
+        const cx=dtx(c1.start),cw=Math.max(4,dtx(c1.end)-cx);
+        rh+=`<div class="gantt-row"><div class="gantt-row-label l1">${c1.name}</div><div class="gantt-row-timeline" style="width:${tlW}px">${gl}${tl}<div class="gantt-bar ${hasL2?'top-level':'l1-bar'}" style="left:${cx}px;width:${cw}px;background:${c};"></div>${lm(c1.live,c)}</div></div>`;
+      } else {
+        rh+=`<div class="gantt-row"><div class="gantt-row-label l1">${c1.name}</div><div class="gantt-row-timeline" style="width:${tlW}px">${gl}${tl}</div></div>`;
+      }
+      getChildren(c1.id).forEach(c2=>{
+        if(c2.start&&c2.end){
+          const x2=dtx(c2.start),w2=Math.max(4,dtx(c2.end)-x2);
+          rh+=`<div class="gantt-row"><div class="gantt-row-label l2">${c2.name}</div><div class="gantt-row-timeline" style="width:${tlW}px">${gl}${tl}<div class="gantt-bar l2-bar" style="left:${x2}px;width:${w2}px;background:${c};"></div>${lm(c2.live,c)}</div></div>`;
+        } else {
+          rh+=`<div class="gantt-row"><div class="gantt-row-label l2">${c2.name}</div><div class="gantt-row-timeline" style="width:${tlW}px">${gl}${tl}</div></div>`;
+        }
+      });
+    });
+  });
+  let mh='';months.forEach(m=>{mh+=`<div class="gantt-month" style="width:${m.w}px">${m.label}</div>`});
+  container.innerHTML=`<div class="gantt-header"><div class="gantt-label-col">TASK</div><div class="gantt-timeline-header" style="width:${tlW}px">${mh}</div></div><div class="gantt-body">${rh}</div>`;
+  container.appendChild(emptyG);
+}
+
+function updateStats(){
+  const today=new Date();
+  const allSub=tasks.filter(t=>t.parentId&&t.start&&t.end);
+  document.getElementById('statTotal').textContent=tasks.length;
+  document.getElementById('statProgress').textContent=allSub.filter(t=>new Date(t.start)<=today&&new Date(t.end)>=today).length;
+  document.getElementById('statLive').textContent=tasks.filter(t=>t.live&&new Date(t.live)<=today).length;
+  document.getElementById('statDone').textContent=allSub.filter(t=>new Date(t.end)<today).length;
+}
+
+let currentView='all';
+function setView(v){currentView=v;document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.view-btn[onclick="setView('${v}')"]`).classList.add('active');document.getElementById('tableSection').style.display=(v==='gantt')?'none':'block';document.getElementById('ganttSection').style.display=(v==='table')?'none':'block'}
+
+function render(){renderTable();renderGantt();updateStats()}
+loadDemo();render();
+</script>
+</body>
+</html>
